@@ -154,39 +154,51 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 **1. Différence entre GET et POST, avec un usage de chacun dans l'application**
 
+GET pour afficher un élément précis par exemple get matériel avec id 5 (dans la base ou en local). POST pour envoyer au serveur par exemple le mail entré sur le formulaire.
+
 **2. Pourquoi une requête préparée plutôt qu'une concaténation ?**
+
+la requête préparée sépare la requête SQL des données donc les valeurs sont traitées comme du texte jamais comme du code SQL. ça évite l'injection SQL comme ' OR '1'='1. avec une concaténation la saisie utilisateur est mélangée à la requête et peut la modifier.
 
 **3. Rôle de `htmlspecialchars`, et faille évitée**
 
+htmlspecialchars transforme les caractères spéciaux HTML en entités comme &lt; et &gt;. ça évite la faille XSS : si un utilisateur envoie <script>alert('XSS')</script> il est affiché comme du texte et pas exécuté par le navigateur.
+
 **4. Pourquoi rediriger après un POST réussi ?**
+
+pour éviter le double envoi du formulaire si l'utilisateur actualise (F5). sans redirection F5 renverrait le même POST et créerait un doublon. c'est le pattern Post/Redirect/Get.
 
 **5. Différence entre `include` et `require`**
 
+include affiche un warning et continue si le fichier manque. require fait une erreur fatale et arrête le script. on utilise require pour les fichiers indispensables comme header footer db car sans eux le site ne peut pas fonctionner.
+
 **6. Deux défauts de l'organisation actuelle du code (une page, un fichier)**
+
+chaque page contient la logique métier et l'HTML mélangés donc difficile à tester ou à réutiliser. la connexion à la base est refaite dans chaque fichier donc duplication et pas de gestion centralisée des erreurs.
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : différence entre include et require
+- **Une notion encore floue** : les transactions PDO (commit/rollBack)
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : retour.php ligne 23 `$pdo->beginTransaction()`
+- **Part du travail assistée par l'IA** (estimation en %) : 25 %
 - **Trois répétitions ou défauts repérés dans mon code actuel** (pour la séance 3) :
-  1.
-  2.
-  3.
-- **Question à poser en début de séance 3** :
+  1. la connexion à la base est refaite dans chaque fichier (déjà factorisée dans inc/db.php mais pas utilisée partout)
+  2. la validation des formulaires est dupliquée entre formulaire.php et retour.php
+  3. l'échappement e() est parfois oublié dans les nouvelles lignes ajoutées
+- **Question à poser en début de séance 3** : comment organiser le code pour éviter de mélanger logique métier et HTML ?
 
 ### Niveau perçu après la séance
 
 | Compétence                             | 1  | 2  | 3  | 4  |
 | --------------------------------------- | -- | -- | -- | -- |
-| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☐ | ☐ |
-| Connexion et requêtes avec PDO         | ☐ | ☐ | ☐ | ☐ |
-| Requêtes préparées                   | ☐ | ☐ | ☐ | ☐ |
-| Traitement d'un formulaire POST         | ☐ | ☐ | ☐ | ☐ |
-| Échappement et failles XSS             | ☐ | ☐ | ☐ | ☐ |
+| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☒ | ☐ |
+| Connexion et requêtes avec PDO         | ☐ | ☐ | ☒ | ☐ |
+| Requêtes préparées                   | ☐ | ☐ | ☒ | ☐ |
+| Traitement d'un formulaire POST         | ☐ | ☐ | ☒ | ☐ |
+| Échappement et failles XSS             | ☐ | ☐ | ☒ | ☐ |
 
 ---
 
@@ -194,7 +206,7 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 - [X] `php init.php` recrée la base sans erreur
 - [X] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-02/` du dépôt public
-- [ ] Captures dans `journal/seance-02/captures/`
+- [X] Journal placé dans `journal/seance-02/` du dépôt public
+- [X] Captures dans `journal/seance-02/captures/`
 - [ ] Sources placées dans `seance-02/`, fichier `.sqlite` non versionné, commits poussés
 - [ ] Tag `seance-02` créé et poussé
