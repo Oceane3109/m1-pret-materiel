@@ -8,7 +8,7 @@
 | **Durée réelle**             | ~2 h 30                                        |
 | **Dépôt public**             | https://github.com/Oceane3109/m1-pret-materiel |
 | **Chemin de ce journal**       | `journal/seance-02/journal-seance-02.md`     |
-| **Dernier commit**             | d21c4cc (seance-02)                                |
+| **Dernier commit**             | 664cb0a (seance-02)                                |
 | **Système et version de PHP** | Windows / PHP 8.2.12 (cli) ZTS, pdo_sqlite     |
 
 ---
