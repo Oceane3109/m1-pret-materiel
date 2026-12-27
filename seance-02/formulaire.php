@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute(['Prêté', (int) $valeurs['equipement']]);
 
             $pdo->commit();
-            header('Location: liste.php');
+            header('Location: detail.php?id=' . (int) $valeurs['equipement']);
             exit;
         } catch (Throwable $e) {
             $pdo->rollBack();
