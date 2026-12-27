@@ -32,7 +32,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 11h35 | 1 | schema.sql (2 tables + contraintes + données), inc/db.php (connexion PDO + fonction e()), init.php — base créée : 4 équipements, script testé 2 fois | rien de bloquant, les trous étaient guidés | le DROP TABLE en tête de schema.sql rend init.php rejouable sans erreur |
-| | 2 | | | |
+| 12h20 | 2 | liste.php : bloc PHP en tête (connexion + SELECT ORDER BY reference), tbody en foreach avec e() partout, badge dynamique selon l'état, message « Aucun équipement » si vide, liens nav passés en .php | fallut trouver comment colorer le badge selon l'état lu en base | tableau $classes_etat (état → classe bootstrap) avec ?? 'text-bg-secondary' en secours |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
@@ -49,6 +49,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 **Partie 2 : quelle différence entre `<?= ... ?>` et `<?php echo ... ?>` ? Pourquoi `(int)` devant `$eq['id']` ?**
 
 > Réponse :
+> `<?= ... ?>` c'est juste le raccourci pour `<?php echo ... ?>`, plus court pour afficher une valeur dans le html. le `(int)` force la valeur en entier avant de la mettre dans l'url — ça nettoie la sortie et évite qu'une chaîne bizarre se retrouve dans le href.
 
 **Partie 3 : que se passe-t-il à l'actualisation (F5) après un enregistrement ? Le résultat serait-il le même sans redirection ?**
 
