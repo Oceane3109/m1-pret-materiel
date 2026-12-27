@@ -2,7 +2,10 @@
 require __DIR__ . '/inc/db.php';
 
 $pdo = connecter();
-$equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
+$q = trim((string) ($_GET['q'] ?? ''));
+$stmt = $pdo->prepare("SELECT * FROM equipements WHERE designation LIKE ? ORDER BY reference");
+$stmt->execute(['%' . $q . '%']);
+$equipements = $stmt->fetchAll();
 
 $classes_etat = [
     'Disponible' => 'text-bg-success',
@@ -17,6 +20,14 @@ $nav_active = 'liste';
 
   <main class="container my-4">
     <h2>Équipements</h2>
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-auto">
+        <input type="search" class="form-control" name="q" placeholder="Rechercher une désignation" value="<?= e($q) ?>">
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Rechercher</button>
+      </div>
+    </form>
     <table class="table table-striped table-hover">
       <thead>
         <tr>

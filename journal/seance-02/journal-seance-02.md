@@ -36,7 +36,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | 12h45 | 3      | formulaire.php complet : même page GET/POST, select des équipements Disponibles lu en base, préselection via ?equipement=, validation serveur (nom, e-mail, dates, équipement dispo), transaction INSERT+UPDATE, redirect vers liste.php, valeurs conservées et échappées | la validation côté serveur demande de tout refaire même si le html a déjà required  | tout vérifier en php avec $erreurs[] et ne plus compter sur le navigateur ; transaction pour que prêt + état soient inséparables |
 | 13h00 | 4      | detail.php dynamique : id via GET, requêtes préparées, 404 + message si inexistant, historique trié récent d'abord avec date de retour effective, bouton Emprunter seulement si Disponible ; redirect de formulaire.php passée à detail.php?id=                           | la maquette séance 1 affichait salle/année qui n'existent pas en base                  | carte alimentée par la base, historique en list-group comme avant mais rempli par une requête sur prets filtrée par equipement_id |
 | 13h20 | 5      | inc/header.php + inc/footer.php créés ; liste, formulaire, detail et index les utilisent via $titre et $nav_active ; index.php est passé d'une page vide à une page d'accueil                                                                                                | le titre et le lien actif de nav doivent changer selon la page sans dupliquer le fichier | variables $titre/$nav_active définies avant le require, header.php les lit avec ?? pour les valeurs par défaut                    |
-|       | 6      |                                                                                                                                                                                                                                                                                  |                                                                                          |                                                                                                                                      |
+| 13h45 | 6      | recherche q ajoutée à liste.php : d'abord concaténée (faille reproduite, ' OR '1'='1 renvoie les 4 équipements), puis corrigée en requête préparée ; XSS : e() retiré sur l'emprunteur, prêt enregistré, alerte exécutée, e() remis                                | le payload ' OR '1'='1 semblait ne rien changer à cause d'un mauvais comptage           | vérifié en CLI que la concaténation renvoyait bien les 4 lignes, puis requête préparée = 0 ligne pour le même payload         |
 |       | 7      |                                                                                                                                                                                                                                                                                  |                                                                                          |                                                                                                                                      |
 
 ### Questions posées par le TP
@@ -64,6 +64,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 **Partie 6 : une requête préparée suffit-elle à elle seule à protéger l'application ? L'échappement HTML et la requête préparée sont-ils interchangeables ?**
 
 > Réponse :
+> non, les deux protections ne sont pas interchangeables. la requête préparée protège la couche SQL : les valeurs sont traitées comme des données, jamais comme du code — mais elle ne protège pas l'affichage, un nom contenant `<script>` passerait la requête préparée puis s'exécuterait dans le navigateur. l'échappement HTML protège la couche affichage : le texte saisi est montré comme du texte — mais il ne protège pas la requête, une quote dans une concaténation casse le SQL même si la valeur serait bien affichée. il faut les deux, chacune à sa couche.
 
 ---
 
@@ -85,18 +86,20 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 ### Expérience A : injection SQL
 
 - **Requête avec concaténation** (copiez la ligne de code) :
-- **Recherche normale** (valeur saisie et résultat) :
-- **Recherche `' OR '1'='1`** : requête obtenue, résultat affiché, explication :
+  `$equipements = $pdo->query("SELECT * FROM equipements WHERE designation LIKE '%" . $q . "%' ORDER BY reference")->fetchAll();`
+- **Recherche normale** (valeur saisie et résultat) : `q=vidéo` → 1 équipement affiché (VP-001)
+- **Recherche `' OR '1'='1`** : requête obtenue `... WHERE designation LIKE '%' OR '1'='1%' ORDER BY reference`, résultat affiché : les 4 équipements au lieu d'une recherche filtrée. explication : la quote de la charge utile ferme la chaîne LIKE, le `OR '1'='1'` ajoute une condition toujours vraie → le WHERE devient vrai pour toutes les lignes, le filtre est contourné
 - **Correction appliquée** (copiez la ligne de code) :
-- **Résultat après correction** :
+  `$stmt = $pdo->prepare("SELECT * FROM equipements WHERE designation LIKE ? ORDER BY reference"); $stmt->execute(['%' . $q . '%']); $equipements = $stmt->fetchAll();`
+- **Résultat après correction** : `q=vidéo` → 1 équipement ; `q=' OR '1'='1` → 0 équipement, la charge utile est traitée comme une chaîne littérale
 
 ### Expérience B : faille XSS
 
-- **Ligne de code sans échappement** :
-- **Valeur enregistrée** :
-- **Comportement observé dans la page** :
-- **Explication** :
-- **Correction appliquée et résultat** :
+- **Ligne de code sans échappement** : `<?= $pret['emprunteur'] ?>` (detail.php, historique des prêts)
+- **Valeur enregistrée** : `<script>alert('XSS')</script>` comme nom d'emprunteur d'un prêt sur VP-001
+- **Comportement observé dans la page** : la balise `<script>` apparaît brute dans le HTML source, le navigateur l'interprète et exécute le JavaScript → alerte « XSS » affichée
+- **Explication** : sans `e()`, la valeur lue en base est injectée telle quelle dans le HTML ; le navigateur ne distingue pas données et code, il exécute la balise
+- **Correction appliquée et résultat** : remise de `<?= e($pret['emprunteur']) ?>` → le même prêt affiche `&lt;script&gt;alert('XSS')&lt;/script&gt;` en texte, plus d'alerte
 
 ---
 
