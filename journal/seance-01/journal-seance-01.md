@@ -5,10 +5,10 @@
 | **Numéro ETU**          | ETU003109                                      |
 | **Nom et prénom**       | CHRISTODOULOU Princella Océane                |
 | **Date**                 | 22/12/2026                                     |
-| **Durée réelle**       | ~1 h 45                                        |
+| **Durée réelle**       | ~1 h 45                                       |
 | **Dépôt public**       | https://github.com/Oceane3109/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md`     |
-| **Dernier commit**       | commit de clôture — voir le tag `seance-01` |
+| **Dernier commit**       | commit de clôture — voir le tag`seance-01` |
 
 ---
 
