@@ -29,15 +29,15 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 ## 2. Journal des étapes
 
-| Heure | Partie | Actions réalisées                                                                                                                                                                                                                                                              | Difficulté rencontrée                                                                 | Solution trouvée                                                                                                                    |
-| ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 11h35 | 1      | schema.sql (2 tables + contraintes + données), inc/db.php (connexion PDO + fonction e()), init.php — base créée : 4 équipements, script testé 2 fois                                                                                                                       | rien de bloquant, les trous étaient guidés                                            | le DROP TABLE en tête de schema.sql rend init.php rejouable sans erreur                                                             |
-| 12h20 | 2      | liste.php : bloc PHP en tête (connexion + SELECT ORDER BY reference), tbody en foreach avec e() partout, badge dynamique selon l'état, message « Aucun équipement » si vide, liens nav passés en .php                                                                      | fallut trouver comment colorer le badge selon l'état lu en base                        | tableau $classes_etat (état → classe bootstrap) avec ?? 'text-bg-secondary' en secours                                             |
-| 12h45 | 3      | formulaire.php complet : même page GET/POST, select des équipements Disponibles lu en base, préselection via ?equipement=, validation serveur (nom, e-mail, dates, équipement dispo), transaction INSERT+UPDATE, redirect vers liste.php, valeurs conservées et échappées | la validation côté serveur demande de tout refaire même si le html a déjà required | tout vérifier en php avec $erreurs[] et ne plus compter sur le navigateur ; transaction pour que prêt + état soient inséparables |
-| 13h00 | 4      | detail.php dynamique : id via GET, requêtes préparées, 404 + message si inexistant, historique trié récent d'abord avec date de retour effective, bouton Emprunter seulement si Disponible ; redirect de formulaire.php passée à detail.php?id=                           | la maquette séance 1 affichait salle/année qui n'existent pas en base                 | carte alimentée par la base, historique en list-group comme avant mais rempli par une requête sur prets filtrée par equipement_id |
-|       | 5      |                                                                                                                                                                                                                                                                                  |                                                                                         |                                                                                                                                      |
-|       | 6      |                                                                                                                                                                                                                                                                                  |                                                                                         |                                                                                                                                      |
-|       | 7      |                                                                                                                                                                                                                                                                                  |                                                                                         |                                                                                                                                      |
+| Heure | Partie | Actions réalisées                                                                                                                                                                                                                                                              | Difficulté rencontrée                                                                  | Solution trouvée                                                                                                                    |
+| ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 11h35 | 1      | schema.sql (2 tables + contraintes + données), inc/db.php (connexion PDO + fonction e()), init.php — base créée : 4 équipements, script testé 2 fois                                                                                                                       | rien de bloquant, les trous étaient guidés                                             | le DROP TABLE en tête de schema.sql rend init.php rejouable sans erreur                                                             |
+| 12h20 | 2      | liste.php : bloc PHP en tête (connexion + SELECT ORDER BY reference), tbody en foreach avec e() partout, badge dynamique selon l'état, message « Aucun équipement » si vide, liens nav passés en .php                                                                      | fallut trouver comment colorer le badge selon l'état lu en base                         | tableau $classes_etat (état → classe bootstrap) avec ?? 'text-bg-secondary' en secours                                             |
+| 12h45 | 3      | formulaire.php complet : même page GET/POST, select des équipements Disponibles lu en base, préselection via ?equipement=, validation serveur (nom, e-mail, dates, équipement dispo), transaction INSERT+UPDATE, redirect vers liste.php, valeurs conservées et échappées | la validation côté serveur demande de tout refaire même si le html a déjà required  | tout vérifier en php avec $erreurs[] et ne plus compter sur le navigateur ; transaction pour que prêt + état soient inséparables |
+| 13h00 | 4      | detail.php dynamique : id via GET, requêtes préparées, 404 + message si inexistant, historique trié récent d'abord avec date de retour effective, bouton Emprunter seulement si Disponible ; redirect de formulaire.php passée à detail.php?id=                           | la maquette séance 1 affichait salle/année qui n'existent pas en base                  | carte alimentée par la base, historique en list-group comme avant mais rempli par une requête sur prets filtrée par equipement_id |
+| 13h20 | 5      | inc/header.php + inc/footer.php créés ; liste, formulaire, detail et index les utilisent via $titre et $nav_active ; index.php est passé d'une page vide à une page d'accueil                                                                                                | le titre et le lien actif de nav doivent changer selon la page sans dupliquer le fichier | variables $titre/$nav_active définies avant le require, header.php les lit avec ?? pour les valeurs par défaut                    |
+|       | 6      |                                                                                                                                                                                                                                                                                  |                                                                                          |                                                                                                                                      |
+|       | 7      |                                                                                                                                                                                                                                                                                  |                                                                                          |                                                                                                                                      |
 
 ### Questions posées par le TP
 
@@ -59,6 +59,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 **Partie 5 : combien de lignes étaient identiques entre vos pages avant la factorisation ? Quelle différence entre `include` et `require` ? Qu'y a-t-il de fragile dans le partage de variables entre fichiers ?**
 
 > Réponse :
+> environ 35 lignes par page (head + navbar + footer) × 3 pages, soit ~100 lignes dupliquées. include affiche un warning et continue si le fichier manque, require fait une erreur fatale et arrête le script — d'où require pour les fichiers indispensables. ce qui est fragile : header.php dépend de $titre et $nav_active définies avant l'include, rien n'oblige une page à les fournir — si une page les oublie ou les écrase, le header casse sans erreur visible.
 
 **Partie 6 : une requête préparée suffit-elle à elle seule à protéger l'application ? L'échappement HTML et la requête préparée sont-ils interchangeables ?**
 
@@ -106,7 +107,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 ### Échange n° 1
 
 - **Partie / niveau** : Partie 3 / semi-guidé
-- **Essai seul avant le prompt** (durée, résultat) : cahier des charges décortiqué, validation et transaction avant de coder
+- **Essai seul avant le prompt** (durée, résultat) : cahier des charges décortiqué, validation et transaction implémentées avant de demander une relecture
 - **Prompt envoyé** : « relis mon formulaire.php, est-ce que ça couvre tout le cahier des charges ? », « compare : afficher les erreurs une par une ou toutes dans une alerte ? »
 - **Réponse retenue** (résumé) : validation de mon approche, alerte groupée listant toutes les erreurs, conservation de la saisie dans les champs
 - **Réponse rejetée ou modifiée**, avec la raison : aucune, les pistes proposées correspondaient à ce que j'avais prévu
@@ -115,13 +116,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt** :
-- **Prompt envoyé** :
-- **Réponse retenue** :
-- **Réponse rejetée ou modifiée** :
-- **Vérification effectuée** :
-- **Apprentissage** :
+- **Partie / niveau** : Partie 5 / guidé
+- **Essai seul avant le prompt** (durée, résultat) : ~10 min — refactorisation tentée seule, duplication head/navbar/footer repérée, inc/header.php et inc/footer.php créés, les 3 pages + index.php convertis
+- **Prompt envoyé** : « vérifie ma factorisation, j'ai un doute sur include/require et le partage de variables entre fichiers »
+- **Réponse retenue** (résumé) : vérification du code, quelques petites corrections — ?? pour les valeurs par défaut dans header.php, require pour les fichiers critiques
+- **Réponse rejetée ou modifiée**, avec la raison : aucune
+- **Vérification effectuée** : php -l sur tous les fichiers, les 4 pages répondent 200, detail.php?id=999 renvoie toujours 404
+- **Apprentissage** : le header sait quel lien surligner grâce à $nav_active envoyé par chaque page ; sans $titre le ?? affiche le titre par défaut ; require est choisi car sans le fichier le site ne peut pas fonctionner
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
