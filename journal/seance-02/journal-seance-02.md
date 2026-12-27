@@ -208,5 +208,5 @@ chaque page contient la logique métier et l'HTML mélangés donc difficile à t
 - [X] Numéro ETU renseigné en tête de journal
 - [X] Journal placé dans `journal/seance-02/` du dépôt public
 - [X] Captures dans `journal/seance-02/captures/`
-- [ ] Sources placées dans `seance-02/`, fichier `.sqlite` non versionné, commits poussés
-- [ ] Tag `seance-02` créé et poussé
+- [X] Sources placées dans `seance-02/`, fichier `.sqlite` non versionné, commits poussés
+- [X] Tag `seance-02` créé et poussé
