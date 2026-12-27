@@ -12,7 +12,7 @@ $equipement = $stmt->fetch();
 $prets = [];
 if ($equipement !== false) {
     $stmt = $pdo->prepare(
-        'SELECT emprunteur, date_sortie, date_retour_prevue, date_retour_effective, remarques
+        'SELECT id, emprunteur, date_sortie, date_retour_prevue, date_retour_effective, remarques
          FROM prets
          WHERE equipement_id = ?
          ORDER BY date_sortie DESC, id DESC'
@@ -69,6 +69,12 @@ $nav_active = 'liste';
               au <?= date('d/m/Y', strtotime($retour)) ?>
               <?= $pret['date_retour_effective'] !== null ? '(retour effectif)' : '(retour prévu)' ?>
               <?php if ($pret['remarques'] !== null && $pret['remarques'] !== ''): ?> — <?= e($pret['remarques']) ?><?php endif; ?>
+              <?php if ($pret['date_retour_effective'] === null): ?>
+                <form method="post" action="retour.php" class="d-inline ms-2">
+                  <input type="hidden" name="pret" value="<?= (int) $pret['id'] ?>">
+                  <button type="submit" class="btn btn-sm btn-outline-success">Enregistrer le retour</button>
+                </form>
+              <?php endif; ?>
             </li>
           <?php endforeach; ?>
         </ul>

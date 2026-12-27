@@ -37,7 +37,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | 13h00 | 4      | detail.php dynamique : id via GET, requêtes préparées, 404 + message si inexistant, historique trié récent d'abord avec date de retour effective, bouton Emprunter seulement si Disponible ; redirect de formulaire.php passée à detail.php?id=                           | la maquette séance 1 affichait salle/année qui n'existent pas en base                  | carte alimentée par la base, historique en list-group comme avant mais rempli par une requête sur prets filtrée par equipement_id |
 | 13h20 | 5      | inc/header.php + inc/footer.php créés ; liste, formulaire, detail et index les utilisent via $titre et $nav_active ; index.php est passé d'une page vide à une page d'accueil                                                                                                | le titre et le lien actif de nav doivent changer selon la page sans dupliquer le fichier | variables $titre/$nav_active définies avant le require, header.php les lit avec ?? pour les valeurs par défaut                    |
 | 13h45 | 6      | recherche q ajoutée à liste.php : d'abord concaténée (faille reproduite, ' OR '1'='1 renvoie les 4 équipements), puis corrigée en requête préparée ; XSS : e() retiré sur l'emprunteur, prêt enregistré, alerte exécutée, e() remis                                | le payload ' OR '1'='1 semblait ne rien changer à cause d'un mauvais comptage           | vérifié en CLI que la concaténation renvoyait bien les 4 lignes, puis requête préparée = 0 ligne pour le même payload         |
-|       | 7      |                                                                                                                                                                                                                                                                                  |                                                                                          |                                                                                                                                      |
+| 14h00 | 7      | défi A : bouton « Enregistrer le retour » sur les prêts en cours dans detail.php, retour.php n'accepte que POST (405 sinon), transaction UPDATE prets + equipements, redirect vers la fiche | date('Y-m-d') en SQL renvoyait NULL sous SQLite, le bouton restait affiché | date calculée en PHP et passée en paramètre de la requête préparée |
 
 ### Questions posées par le TP
 
@@ -137,16 +137,16 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 | ---------------------- | -------------- | ---------- | ----------------- |
-|                        |                |            |                   |
+| bouton « Enregistrer le retour » toujours affiché après POST, prêt sans date_retour_effective | `date('Y-m-d')` n'est pas un format valide pour la fonction `date()` de SQLite → retournait NULL | `date('Y-m-d')` calculé en PHP, passé en paramètre : `$stmt->execute([date('Y-m-d'), $pret_id])` | ne pas utiliser les fonctions de date SQL de SQLite comme en MySQL, calculer en PHP |
 
 ---
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-02/captures/`) :
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : A — Retour de prêt
+- **Démarche suivie** : ajout de `id` au SELECT des prêts dans detail.php, bouton « Enregistrer le retour » (form POST) affiché uniquement quand `date_retour_effective` est NULL ; retour.php refuse le GET (405), vérifie que le prêt existe et n'est pas déjà retourné, puis en transaction met `date_retour_effective` à la date du jour et remet l'équipement à « Disponible », avant de rediriger vers la fiche
+- **Résultat** (captures dans `journal/seance-02/captures/`) : `defi-a-avant.png` (bouton « Enregistrer le retour » visible sur le prêt en cours de Hery), `defi-a-apres.png` (après clic : « (retour effectif) », badge « Disponible », bouton Emprunter réapparu)
+- **Limites constatées** : la date de retour est toujours la date du jour, pas de choix de date ; si deux prêts en cours existaient sur le même équipement (donnée incohérente), les deux boutons seraient proposés
 
 ---
 
