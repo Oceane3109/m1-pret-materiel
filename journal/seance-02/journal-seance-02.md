@@ -1,15 +1,15 @@
 # Journal de la séance 2 : PHP à l'ancienne et SQLite
 
-| | |
-|---|---|
-| **Numéro ETU** | ETU003109 |
-| **Nom et prénom** | CHRISTODOULOU Princella Océane |
-| **Date** | 27/12/2026 |
-| **Durée réelle** | ~2 h 30 |
-| **Dépôt public** | https://github.com/Oceane3109/m1-pret-materiel |
-| **Chemin de ce journal** | `journal/seance-02/journal-seance-02.md` |
-| **Dernier commit** | |
-| **Système et version de PHP** | Windows / PHP 8.2.12 (cli) ZTS, pdo_sqlite |
+|                                      |                                                |
+| ------------------------------------ | ---------------------------------------------- |
+| **Numéro ETU**                | ETU003109                                      |
+| **Nom et prénom**             | CHRISTODOULOU Princella Océane                |
+| **Date**                       | 27/12/2026                                     |
+| **Durée réelle**             | ~2 h 30                                        |
+| **Dépôt public**             | https://github.com/Oceane3109/m1-pret-materiel |
+| **Chemin de ce journal**       | `journal/seance-02/journal-seance-02.md`     |
+| **Dernier commit**             |                                                |
+| **Système et version de PHP** | Windows / PHP 8.2.12 (cli) ZTS, pdo_sqlite     |
 
 ---
 
@@ -17,27 +17,27 @@
 
 Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (je pourrais l'enseigner).
 
-| Compétence | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☐ | ☐ |
-| Connexion et requêtes avec PDO | ☐ | ☐ | ☐ | ☐ |
-| Requêtes préparées | ☐ | ☐ | ☐ | ☐ |
-| Traitement d'un formulaire POST | ☐ | ☐ | ☐ | ☐ |
-| Échappement et failles XSS | ☐ | ☐ | ☐ | ☐ |
+| Compétence                             | 1  | 2  | 3  | 4  |
+| --------------------------------------- | -- | -- | -- | -- |
+| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☒ | ☐ | ☐ |
+| Connexion et requêtes avec PDO         | ☐ | ☒ | ☐ | ☐ |
+| Requêtes préparées                   | ☐ | ☒ | ☐ | ☐ |
+| Traitement d'un formulaire POST         | ☐ | ☐ | ☒ | ☐ |
+| Échappement et failles XSS             | ☐ | ☒ | ☐ | ☐ |
 
 ---
 
 ## 2. Journal des étapes
 
-| Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
-|---|---|---|---|---|
-| 11h35 | 1 | schema.sql (2 tables + contraintes + données), inc/db.php (connexion PDO + fonction e()), init.php — base créée : 4 équipements, script testé 2 fois | rien de bloquant, les trous étaient guidés | le DROP TABLE en tête de schema.sql rend init.php rejouable sans erreur |
-| 12h20 | 2 | liste.php : bloc PHP en tête (connexion + SELECT ORDER BY reference), tbody en foreach avec e() partout, badge dynamique selon l'état, message « Aucun équipement » si vide, liens nav passés en .php | fallut trouver comment colorer le badge selon l'état lu en base | tableau $classes_etat (état → classe bootstrap) avec ?? 'text-bg-secondary' en secours |
-| | 3 | | | |
-| | 4 | | | |
-| | 5 | | | |
-| | 6 | | | |
-| | 7 | | | |
+| Heure | Partie | Actions réalisées                                                                                                                                                                                                                                                              | Difficulté rencontrée                                                                 | Solution trouvée                                                                                                                    |
+| ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 11h35 | 1      | schema.sql (2 tables + contraintes + données), inc/db.php (connexion PDO + fonction e()), init.php — base créée : 4 équipements, script testé 2 fois                                                                                                                       | rien de bloquant, les trous étaient guidés                                            | le DROP TABLE en tête de schema.sql rend init.php rejouable sans erreur                                                             |
+| 12h20 | 2      | liste.php : bloc PHP en tête (connexion + SELECT ORDER BY reference), tbody en foreach avec e() partout, badge dynamique selon l'état, message « Aucun équipement » si vide, liens nav passés en .php                                                                      | fallut trouver comment colorer le badge selon l'état lu en base                        | tableau $classes_etat (état → classe bootstrap) avec ?? 'text-bg-secondary' en secours                                             |
+| 12h45 | 3      | formulaire.php complet : même page GET/POST, select des équipements Disponibles lu en base, préselection via ?equipement=, validation serveur (nom, e-mail, dates, équipement dispo), transaction INSERT+UPDATE, redirect vers liste.php, valeurs conservées et échappées | la validation côté serveur demande de tout refaire même si le html a déjà required | tout vérifier en php avec $erreurs[] et ne plus compter sur le navigateur ; transaction pour que prêt + état soient inséparables |
+|       | 4      |                                                                                                                                                                                                                                                                                  |                                                                                         |                                                                                                                                      |
+|       | 5      |                                                                                                                                                                                                                                                                                  |                                                                                         |                                                                                                                                      |
+|       | 6      |                                                                                                                                                                                                                                                                                  |                                                                                         |                                                                                                                                      |
+|       | 7      |                                                                                                                                                                                                                                                                                  |                                                                                         |                                                                                                                                      |
 
 ### Questions posées par le TP
 
@@ -54,6 +54,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 **Partie 3 : que se passe-t-il à l'actualisation (F5) après un enregistrement ? Le résultat serait-il le même sans redirection ?**
 
 > Réponse :
+> après l'enregistrement on est redirigé vers liste.php, donc F5 recharge la liste — pas de nouvel enregistrement. sans la redirection, F5 renverrait le même POST et le navigateur proposerait de le renvoyer, ce qui créerait un doublon de prêt. c'est le pattern Post/Redirect/Get.
 
 **Partie 5 : combien de lignes étaient identiques entre vos pages avant la factorisation ? Quelle différence entre `include` et `require` ? Qu'y a-t-il de fragile dans le partage de variables entre fichiers ?**
 
@@ -67,14 +68,14 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 ## 3. Tests du formulaire (partie 3)
 
-| Test | Résultat observé | Conforme au cahier des charges ? |
-|---|---|---|
-| Formulaire vide | | |
-| E-mail invalide | | |
-| Retour antérieur à la sortie | | |
-| Prêt valide : prêt enregistré, état de l'équipement modifié | | |
-| Actualisation (F5) après enregistrement | | |
-| Équipement déjà prêté, valeur du champ modifiée dans les outils de développement | | |
+| Test                                                                                    | Résultat observé                                                                  | Conforme au cahier des charges ? |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------- |
+| Formulaire vide                                                                         | alerte listant les 5 erreurs (nom, e-mail, dates, équipement), champs vides        | oui                              |
+| E-mail invalide                                                                         | erreur « e-mail invalide », les autres valeurs saisies restent dans le formulaire | oui                              |
+| Retour antérieur à la sortie                                                          | erreur « le retour prévu ne peut pas être antérieur à la sortie »             | oui                              |
+| Prêt valide : prêt enregistré, état de l'équipement modifié                       | redirect vers liste.php, l'équipement passe à « Prêté » (badge orange)        | oui                              |
+| Actualisation (F5) après enregistrement                                                | retour sur liste.php, aucun doublon de prêt                                        | oui                              |
+| Équipement déjà prêté, valeur du champ modifiée dans les outils de développement | erreur « cet équipement n'est pas disponible » (id=2 forcé)                     | oui                              |
 
 ---
 
@@ -104,13 +105,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt** (durée, résultat) :
-- **Prompt envoyé** :
-- **Réponse retenue** (résumé) :
-- **Réponse rejetée ou modifiée**, avec la raison :
-- **Vérification effectuée** (documentation PHP, test dans le navigateur, relecture du code) :
-- **Apprentissage** (une phrase, avec vos mots) :
+- **Partie / niveau** : Partie 3 / semi-guidé
+- **Essai seul avant le prompt** (durée, résultat) : cahier des charges décortiqué, validation et transaction avant de coder
+- **Prompt envoyé** : « relis mon formulaire.php, est-ce que ça couvre tout le cahier des charges ? », « compare : afficher les erreurs une par une ou toutes dans une alerte ? »
+- **Réponse retenue** (résumé) : validation de mon approche, alerte groupée listant toutes les erreurs, conservation de la saisie dans les champs
+- **Réponse rejetée ou modifiée**, avec la raison : aucune, les pistes proposées correspondaient à ce que j'avais prévu
+- **Vérification effectuée** : php -l, les 6 tests navigateur du TP, select vérifié ne proposant que les Disponibles
+- **Apprentissage** : une alerte qui liste toutes les erreurs évite à l'utilisateur de corriger champ par champ
 
 ### Échange n° 2
 
@@ -131,8 +132,8 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiqués.
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
-|---|---|---|---|
-| | | | |
+| ---------------------- | -------------- | ---------- | ----------------- |
+|                        |                |            |                   |
 
 ---
 
@@ -149,27 +150,15 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 **1. Différence entre GET et POST, avec un usage de chacun dans l'application**
 
-> 
-
 **2. Pourquoi une requête préparée plutôt qu'une concaténation ?**
-
-> 
 
 **3. Rôle de `htmlspecialchars`, et faille évitée**
 
-> 
-
 **4. Pourquoi rediriger après un POST réussi ?**
-
-> 
 
 **5. Différence entre `include` et `require`**
 
-> 
-
 **6. Deux défauts de l'organisation actuelle du code (une page, un fichier)**
-
-> 
 
 ---
 
@@ -187,20 +176,20 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 ### Niveau perçu après la séance
 
-| Compétence | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
+| Compétence                             | 1  | 2  | 3  | 4  |
+| --------------------------------------- | -- | -- | -- | -- |
 | Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☐ | ☐ |
-| Connexion et requêtes avec PDO | ☐ | ☐ | ☐ | ☐ |
-| Requêtes préparées | ☐ | ☐ | ☐ | ☐ |
-| Traitement d'un formulaire POST | ☐ | ☐ | ☐ | ☐ |
-| Échappement et failles XSS | ☐ | ☐ | ☐ | ☐ |
+| Connexion et requêtes avec PDO         | ☐ | ☐ | ☐ | ☐ |
+| Requêtes préparées                   | ☐ | ☐ | ☐ | ☐ |
+| Traitement d'un formulaire POST         | ☐ | ☐ | ☐ | ☐ |
+| Échappement et failles XSS             | ☐ | ☐ | ☐ | ☐ |
 
 ---
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `php init.php` recrée la base sans erreur
-- [ ] Numéro ETU renseigné en tête de journal
+- [X] `php init.php` recrée la base sans erreur
+- [X] Numéro ETU renseigné en tête de journal
 - [ ] Journal placé dans `journal/seance-02/` du dépôt public
 - [ ] Captures dans `journal/seance-02/captures/`
 - [ ] Sources placées dans `seance-02/`, fichier `.sqlite` non versionné, commits poussés
