@@ -35,6 +35,12 @@ $nav_form = $chemin_actuel === '/prets/nouveau';
   </header>
 
   <main class="container my-4">
+    <?php if ($flash !== null): ?>
+      <div class="alert alert-<?= e($flash['type']) ?> alert-dismissible fade show" role="alert">
+        <?= e($flash['message']) ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+      </div>
+    <?php endif; ?>
     <?= $contenu ?>
   </main>
 

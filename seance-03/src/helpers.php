@@ -27,6 +27,21 @@ function url(string $chemin): string
     return '/' . ltrim($chemin, '/');
 }
 
+function flash_definir(string $message, string $type = 'success'): void
+{
+    $_SESSION['flash'] = [
+        'message' => $message,
+        'type'    => $type,
+    ];
+}
+
+function flash_lire(): ?array
+{
+    $flash = $_SESSION['flash'] ?? null;
+    unset($_SESSION['flash']);
+    return $flash;
+}
+
 function vue(string $gabarit, array $donnees = [], string $titre = NOM_APPLICATION): void
 {
     extract($donnees, EXTR_SKIP);
@@ -35,6 +50,7 @@ function vue(string $gabarit, array $donnees = [], string $titre = NOM_APPLICATI
     require RACINE . '/templates/' . $gabarit . '.php';
     $contenu = ob_get_clean();
 
+    $flash = flash_lire();
     require RACINE . '/templates/layout.php';
 }
 

@@ -149,6 +149,7 @@ function action_enregistrer(): void
         $stmt->execute(['Prêté', (int) $valeurs['equipement']]);
 
         $pdo->commit();
+        flash_definir('Prêt enregistré.');
         rediriger('/equipements/' . (int) $valeurs['equipement']);
     } catch (Throwable $e) {
         $pdo->rollBack();
@@ -176,6 +177,7 @@ function action_retour(int $id): void
     $equipement_id = (int) $pret['equipement_id'];
 
     if ($pret['date_retour_effective'] !== null) {
+        flash_definir('Ce prêt était déjà retourné.', 'info');
         rediriger('/equipements/' . $equipement_id);
     }
 
@@ -188,8 +190,10 @@ function action_retour(int $id): void
         $stmt->execute([$equipement_id]);
 
         $pdo->commit();
+        flash_definir('Retour enregistré.');
     } catch (Throwable $e) {
         $pdo->rollBack();
+        flash_definir('Erreur lors de l\'enregistrement du retour.', 'danger');
     }
 
     rediriger('/equipements/' . $equipement_id);
